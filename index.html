@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>李嘉旭 - 个人简历网站</title>
+    <style>
+        /* =========================================
+           1. 全局样式与变量
+           ========================================= */
+        :root {
+            --bg-color: #f8fbfc;
+            --primary: #007aff; /* 活力蓝 */
+            --primary-light: #e3f2fd;
+            --text-dark: #1d1d1f;
+            --text-gray: #6e6e73;
+            --card-bg: #ffffff;
+            --shadow: 0 8px 30px rgba(0,0,0,0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: var(--bg-color); color: var(--text-dark); line-height: 1.6; }
+
+        /* =========================================
+           2. 顶部导航栏
+           ========================================= */
+        nav { position: fixed; top: 0; width: 100%; background: rgba(255,255,255,0.8); backdrop-filter: saturate(180%) blur(20px); z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .nav-inner { max-width: 1000px; margin: 0 auto; display: flex; justify-content: center; padding: 15px 0; }
+        .nav-item { margin: 0 15px; font-weight: 500; color: var(--text-gray); cursor: pointer; transition: var(--transition); position: relative; list-style: none; }
+        .nav-item:hover, .nav-item.active { color: var(--primary); }
+        .nav-item.active::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 100%; height: 2px; background: var(--primary); }
+
+        /* =========================================
+           3. 页面布局与动画
+           ========================================= */
+        .container { max-width: 900px; margin: 0 auto; padding: 80px 20px 100px; }
+        section { display: none; animation: fadeIn 0.5s ease; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =========================================
+           4. 首页美化：封面图与头像
+           ========================================= */
+        .hero { text-align: center; padding-bottom: 40px; }
+        
+        /* 个人主页背景封面 */
+        .profile-cover {
+            width: 100%;
+            height: 200px;
+            border-radius: 16px;
+            background: url('cover.jpg') center/cover no-repeat;
+            margin-bottom: -80px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.2);
+        }
+
+        .avatar-box { 
+            width: 140px; height: 140px;
+            margin: 0 auto 20px; 
+            background: var(--card-bg); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; cursor: pointer; border: 6px solid #fff; box-shadow: var(--shadow);
+            position: relative; z-index: 10;
+        }
+        #avatar-img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .placeholder { font-size: 40px; color: var(--primary); font-weight: bold; }
+        .hero h1 { font-size: 2.4rem; margin-bottom: 8px; z-index: 10; position: relative; }
+        
+        .hero .tag { color: var(--primary); font-weight: 600; font-size: 1.1rem; margin-bottom: 20px; }
+
+        /* 照片网格画廊 */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .photo-gallery img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .photo-gallery img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+        }
+
+        /* =========================================
+           5. 下拉菜单样式
+           ========================================= */
+        .details-menu { margin-top: 15px; border: 1px solid var(--primary-light); border-radius: 8px; overflow: hidden; }
+        details { background: #fff; transition: var(--transition); border-bottom: 1px solid var(--primary-light); }
+        details:last-child { border-bottom: none; }
+        summary { 
+            padding: 12px 15px; cursor: pointer; list-style: none; 
+            background: var(--primary-light); color: var(--primary);
+            font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: '＋'; font-size: 14px; }
+        details[open] summary::after { content: '－'; }
+        .details-content { padding: 15px; background: #fdfdfd; font-size: 0.95rem; }
+        .details-content p { margin-bottom: 8px; position: relative; padding-left: 15px; }
+        .details-content p::before { content: '•'; position: absolute; left: 0; color: var(--primary); }
+
+        /* =========================================
+           6. 通用卡片与底部下载按钮
+           ========================================= */
+        .card { background: var(--card-bg); border-radius: 16px; padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow); transition: var(--transition); border: 1px solid rgba(0,0,0,0.02); }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .card-title { font-weight: bold; font-size: 1.2rem; }
+        .card-date { color: var(--text-gray); font-size: 0.9rem; }
+        .card-org { color: var(--primary); font-weight: 600; margin-bottom: 10px; font-size: 1rem; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .tag-item { padding: 4px 12px; background: var(--primary-light); color: var(--primary); border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+        
+        ul { padding-left: 18px; color: var(--text-gray); font-size: 0.95rem; }
+        li { margin-bottom: 6px; }
+
+        /* 底部下载简历区域 */
+        .resume-download-wrapper {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px dashed #ddd;
+        }
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.3);
+            transition: var(--transition);
+        }
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(0, 122, 255, 0.4);
+        }
+
+        @media (max-width: 600px) { 
+            .card-header { flex-direction: column; } 
+            .photo-gallery { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <ul class="nav-inner">
+            <li class="nav-item active" onclick="switchTab('home', this)">首页</li>
+            <li class="nav-item" onclick="switchTab('projects', this)">coop实习经历</li>
+            <li class="nav-item" onclick="switchTab('education', this)">教育背景</li>
+            <li class="nav-item" onclick="switchTab('skills', this)">技能荣誉</li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <section id="home" class="active">
+            <div class="hero">
+                <div class="profile-cover"></div>
+                
+                <div class="avatar-box" onclick="document.getElementById('avatar-upload').click()">
+                    <div id="placeholder" class="placeholder">旭</div>
+                    <img id="avatar-img" src="avatar.jpg" alt="李嘉旭">
+                    <input type="file" id="avatar-upload" hidden accept="image/*" onchange="handleUpload(this)">
+                </div>
+                
+                <h1>李嘉旭</h1>
+                <p class="tag">求职意向：机器人运控视觉实习生 / 跨学科工程师</p>
+                <p style="color: var(--text-gray); max-width: 600px; margin: 0 auto;">
+                    专注机械仿真分析与视觉算法开发。在软体机器人及无人机领域有深厚沉淀，擅长利用 Abaqus/Fluent 进行复杂物理场仿真，并结合 OpenCV 实现智能视觉伺服控制。
+                </p>
+
+                <div class="photo-gallery">
+                    <img src="gallery1.jpg" alt="Robotics">
+                    <img src="gallery2.jpg" alt="Drone">
+                    <img src="gallery3.jpg" alt="Engineering">
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2 style="margin-bottom: 25px;">coop实习经历</h2>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">软体机器人的视觉伺服控制</span>
+                    <span class="card-date">2025.09 - 2025.12</span>
+                </div>
+                <div class="card-org">江沛老师伺服控制实验室研究助理</div>
+                <p style="font-size: 0.95rem; color: var(--text-gray); margin-bottom: 15px;">
+                    该项目实现了从硬件制造到视觉反馈闭环控制的全流程复刻，重点解决了软体触手在大变形下的精确位姿控制。
+                </p>
+                
+                <div class="details-menu">
+                    <details>
+                        <summary>样机制作与材料工艺</summary>
+                        <div class="details-content">
+                            <p><strong>注塑工艺：</strong>精确配比 PS6600 硅胶材料，设计并加工注塑模具。</p>
+                            <p><strong>气密处理：</strong>使用工业级真空机进行除气泡处理，确保软体触手在受压时的结构完整性。</p>
+                            <p><strong>平台组装：</strong>独立完成软体样机的组装及多路电磁气阀控制阵列的线路搭建。</p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>视觉算法与视觉层开发</summary>
+                        <div class="details-content">
+                            <p><strong>单目视觉：</strong>利用 OpenCV 进行单目相机标定，获取高精度内参/外参，实现实时位姿获取。</p>
+                            <p><strong>伺服算法：</strong>开发基于图像雅可比矩阵（Image Jacobian）的视觉伺服控制算法。</p>
+                            <p><strong>深度学习增强：</strong>集成师兄开发的神经网络特征提取模块，显著提升了目标物在复杂背景下的识别精度。</p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Abaqus 仿真与压力测试</summary>
+                        <div class="details-content">
+                            <p><strong>非线性仿真：</strong>在 Abaqus 中建立弹塑性模型，通过调节仿真参数获得收敛的工作空间模型。</p>
+                            <p><strong>性能评估：</strong>通过压力测试验证样机寿命，成功实现对硬质物体和易碎软物质的稳定夹持。</p>
+                            <p><strong>边界检测：</strong>在不同初始对角线距离状态下，量化检测了对不同直径物体的最大夹持边界能力。</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">应用机器学习的齿轮故障诊断</span>
+                    <span class="card-date">2024.01 - 2024.04</span>
+                </div>
+                <div class="card-org">实验室科研助理</div>
+                <ul>
+                    <li><strong>模型构建：</strong>基于 PyTorch 框架搭建深度学习模型，用于识别齿轮箱的多种典型故障模式。</li>
+                    <li><strong>信号处理：</strong>编写 Python 代码完成振动信号的特征提取（时域、频域分析）与数据预处理。</li>
+                    <li><strong>特征工程：</strong>实现故障特征维度提取，构建高质量模型输入数据，支撑分类与诊断任务的高效落地。</li>
+                </ul>
+                <div class="tag-list">
+                    <span class="tag-item">PyTorch</span><span class="tag-item">机器学习</span><span class="tag-item">特征工程</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">垂直起降的倾转旋翼固定翼无人机制作</span>
+                    <span class="card-date">2023.10 - 2024.11</span>
+                </div>
+                <div class="card-org">国家级大学生创新创业训练项目 (仿真员)</div>
+                <ul>
+                    <li><strong>结构与仿真：</strong>负责无人机机体结构设计，使用 Fluent 进行多工况流体力学与气动仿真分析。</li>
+                    <li><strong>运控调优：</strong>深入学习空气动力学理论，独立完成 PID 参数整定与飞控系统调试。</li>
+                    <li><strong>样机验证：</strong>成功搭建并验证轻型 VTOL 无人机原型，实现了从垂直起降到平飞模式的平稳转换。</li>
+                </ul>
+                <div class="tag-list">
+                    <span class="tag-item">Fluent仿真</span><span class="tag-item">PID调参</span><span class="tag-item">无人机设计</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">OpenCV 视觉算法实战项目</span>
+                    <span class="card-date">2024.09 - 2024.10</span>
+                </div>
+                <div class="card-org">视觉算法自主研究项目</div>
+                <ul>
+                    <li>基于 OpenCV 实现实时人脸检测系统与车牌识别算法。</li>
+                    <li>为后续软体机器人视觉层的位姿检测与标定积累了底层的图像处理经验。</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">机器人运动学建模与 Abaqus 仿真课题</span>
+                    <span class="card-date">2024.09 - 2024.11</span>
+                </div>
+                <div class="card-org">实验室科研准备项目</div>
+                <ul>
+                    <li>系统学习运动学建模，并利用 Abaqus 弹塑性分析模块模拟非线性运动轨迹。</li>
+                    <li>精读 20 篇海内外优秀文献并制作技术路线海报，确定了复刻样机方案。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="education">
+            <h2 style="margin-bottom: 25px;">教育背景</h2>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">重庆大学 (辛辛那提联合学院)</span>
+                    <span class="card-date">2022.09 - 至今</span>
+                </div>
+                <div class="card-org">机械设计制造及其自动化 (本科)</div>
+                <p><strong>学术表现：</strong>GPA 3.4/4.0 (14/50) | 雅思 6.5</p>
+                <p style="margin-top: 10px;">核心课程：机械设计、流体力学、固体力学、协作机器人、机器学习基础。</p>
+            </div>
+        </section>
+
+        <section id="skills">
+            <h2 style="margin-bottom: 25px;">技能与荣誉</h2>
+            <div class="card">
+                <div class="card-org">专业技能</div>
+                <p>Abaqus / Fluent / PyTorch / OpenCV / PID调参 / 飞控调试 / CAD建模</p>
+            </div>
+            <div class="card">
+                <div class="card-org">获奖证书</div>
+                <ul style="padding-left: 20px;">
+                    <li>CADC 中国国际飞行器设计挑战赛 国家级二等奖</li>
+                    <li>CAAC 中型多旋翼无人机机长证</li>
+                    <li>美国大学生数学建模大赛 H奖</li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="resume-download-wrapper">
+           <a href="李嘉旭_简历.pdf" download="李嘉旭_简历.pdf" class="btn-download">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                下载完整简历 (PDF)
+            </a>
+            <p style="font-size: 0.85rem; color: #999; margin-top: 10px;">点击下载查看详细排版版本</p>
+        </div>
+
+    </div>
+
+    <script>
+        // 栏目切换逻辑
+        function switchTab(id, el) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 处理头像上传
+        function handleUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('avatar-img');
+                    const placeholder = document.getElementById('placeholder');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+
+</body>
+</html>
